@@ -13,7 +13,7 @@ class XanoDataRepository(
 ) {
 
     suspend fun obtenerUsuarioActual(): UsuarioDto? {   // <--- Obtiene el UsuarioDto del usuario logeado
-        val sesionActiva = userRepository.obtenerSesionActiva()?.trim() ?: return null
+        val sesionActiva = userRepository.obtenerSesionActiva()?.trim() ?: return null  // busca al usuario que tiene la sesion abierta, si no hay sesion devuelve nulo
         val usuarios = apiService.getUsuarios()
         return usuarios.find {
             it.rut.equals(sesionActiva, ignoreCase = true) ||
@@ -22,9 +22,9 @@ class XanoDataRepository(
     }
 
     suspend fun obtenerSolicitudesDeProductorActual(): Pair<UsuarioDto?, List<SolicitudDto>> {  // <--- Obtiene las Solicitudes segun el productor que este logeado
-        val usuarioActual = obtenerUsuarioActual() ?: return Pair(null, emptyList())
+        val usuarioActual = obtenerUsuarioActual() ?: return Pair(null, emptyList())    // <--- en caso de que no encuentre al usario retorna nulo y una lista vacia
         val todasLasSolicitudes = apiService.getSolicitudes()
-        val propias = todasLasSolicitudes.filter { it.productor_id == usuarioActual.id }
+        val propias = todasLasSolicitudes.filter { it.productor_id == usuarioActual.id } // <--- Busca en base al id del productor (Silicitud) con id del usuario logeado
         return Pair(usuarioActual, propias)
     }
 
@@ -38,7 +38,7 @@ class XanoDataRepository(
         latitud: Double? = null,
         longitud: Double? = null
     ): SolicitudDto {
-        val usuarioActual = obtenerUsuarioActual()
+        val usuarioActual = obtenerUsuarioActual()  // <--- Busca los datos del usuario logeado, si no hay sesion devuelve el error
             ?: throw IllegalStateException("No se encontró una sesión de usuario activa en Xano")
 
         val nuevaSolicitud = SolicitudDto(

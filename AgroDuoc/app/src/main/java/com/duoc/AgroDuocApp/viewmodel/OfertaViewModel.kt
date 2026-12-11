@@ -49,7 +49,7 @@ class OfertaViewModel(application: Application) : AndroidViewModel(application) 
     fun cargarSolicitudesParaOfertar() {
         viewModelScope.launch {
             try {
-                _solicitudesDisponibles.value = apiService.getSolicitudes() // <--- Llama al endpoint GET /solicitud[cite: 2]
+                _solicitudesDisponibles.value = apiService.getSolicitudes() // <--- Llama al endpoint GET /solicitud
             } catch (e: Exception) {
                 _error.value = e.message ?: "Error al cargar solicitudes"
             }
@@ -85,7 +85,7 @@ class OfertaViewModel(application: Application) : AndroidViewModel(application) 
                     calificacion_otorgada = 5
                 )
 
-                apiService.crearOferta(nuevaOferta) // <--- Envía el POST /oferta a Xano[cite: 2]
+                apiService.crearOferta(nuevaOferta) // <--- Envía el POST /oferta a Xano
                 _ofertas.value = apiService.getOfertas() // <--- Refresca la lista con la nueva oferta
                 onExito()
             } catch (e: Exception) {

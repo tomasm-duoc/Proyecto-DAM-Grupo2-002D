@@ -36,7 +36,6 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CrearOfertaScreen(
     onBackClick: () -> Unit,
@@ -337,7 +336,7 @@ fun CrearOfertaScreen(
                 }
             }
 
-            if (error != null) {
+            if (error != null) {    // <--- En caso de que ocurra un error lo notifica en la pantalla
                 Text(
                     text = "Error: $error",
                     color = Color.Red,
