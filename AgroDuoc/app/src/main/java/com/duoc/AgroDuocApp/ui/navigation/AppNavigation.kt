@@ -163,6 +163,16 @@ fun AppNavigation(startDestination: String = Screen.Landing.route) {
 
         composable(Screen.CrearSolicitud.route) {
             CrearSolicitudScreen(
+                onBackClick = {
+                    if (navController.currentDestination?.route == Screen.CrearSolicitud.route) {
+                        val volvio = navController.popBackStack()
+                        if (!volvio) {
+                            navController.navigate(Screen.Solicitudes.route) {
+                                popUpTo(Screen.Solicitudes.route) { inclusive = true }
+                            }
+                        }
+                    }
+                },
                 onSolicitudGuardada = {
                     navController.popBackStack()
                 }

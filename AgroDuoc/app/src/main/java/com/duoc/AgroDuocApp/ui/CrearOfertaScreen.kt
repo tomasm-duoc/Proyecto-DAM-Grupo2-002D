@@ -1,6 +1,7 @@
 package com.duoc.AgroDuocApp.ui
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,7 +27,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.duoc.AgroDuocApp.model.SolicitudDto
 import com.duoc.AgroDuocApp.ui.theme.CremaFondo
-import com.duoc.AgroDuocApp.ui.theme.VerdeClaro
 import com.duoc.AgroDuocApp.ui.theme.VerdeMentaTexto
 import com.duoc.AgroDuocApp.ui.theme.VerdeOscuro
 import com.duoc.AgroDuocApp.ui.theme.VerdePrincipal
@@ -44,44 +44,43 @@ fun CrearOfertaScreen(
     ofertaViewModel: OfertaViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val formatoClp = remember { NumberFormat.getNumberInstance(Locale("es", "CL")) } // <--- Formato moneda CLP (ej: 18.000)
+    val formatoClp = remember { NumberFormat.getNumberInstance(Locale("es", "CL")) }
 
-    val solicitudesDisponibles by ofertaViewModel.solicitudesDisponibles.collectAsState() // <--- Solicitudes traídas desde Xano
+    val solicitudesDisponibles by ofertaViewModel.solicitudesDisponibles.collectAsState()
     val cargando by ofertaViewModel.cargando.collectAsState()
     val error by ofertaViewModel.error.collectAsState()
 
-    // Carga las solicitudes disponibles en Xano al entrar a la pantalla
     LaunchedEffect(Unit) {
         ofertaViewModel.cargarSolicitudesParaOfertar()
     }
 
-    var menuExpandido by remember { mutableStateOf(false) } // <--- Controla el menú desplegable de solicitudes
-    var solicitudSeleccionada by remember { mutableStateOf<SolicitudDto?>(null) } // <--- Solicitud elegida para ofertar
-    var precioPorHaTexto by remember { mutableStateOf("") } // <--- Input del precio por hectárea
+    var menuExpandido by remember { mutableStateOf(false) }
+    var solicitudSeleccionada by remember { mutableStateOf<SolicitudDto?>(null) }
+    var precioPorHaTexto by remember { mutableStateOf("") }
 
-    // Selecciona automáticamente la primera solicitud cuando llegan desde Xano
     LaunchedEffect(solicitudesDisponibles) {
         if (solicitudSeleccionada == null && solicitudesDisponibles.isNotEmpty()) {
             solicitudSeleccionada = solicitudesDisponibles.first()
         }
     }
 
-    // Cálculo automático del total neto y total con IVA (19% en Chile)
     val precioPorHa = precioPorHaTexto.toIntOrNull() ?: 0
     val superficieHa = solicitudSeleccionada?.superficie_ha ?: 0.0
     val subtotalNeto = (precioPorHa * superficieHa).roundToInt()
     val totalConIva = (subtotalNeto * 1.19).roundToInt()
 
     Scaffold(
+        containerColor = CremaFondo,
         topBar = {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(VerdeOscuro, VerdePrincipal, VerdeClaro)
+                        Brush.verticalGradient(
+                            listOf(VerdePrincipal, VerdeOscuro)
                         )
                     )
+                    .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 20.dp)
             ) {
                 Row(
@@ -99,7 +98,7 @@ fun CrearOfertaScreen(
                     Column {
                         Text(
                             text = "Nueva Oferta",
-                            fontSize = 22.sp,
+                            fontSize = 23.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -116,24 +115,24 @@ fun CrearOfertaScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CremaFondo)
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 16.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Selector desplegable de solicitudes de Xano
             Text(
                 text = "Seleccionar Solicitud",
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = VerdeOscuro
             )
 
             Box(modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
-                    onClick = { menuExpandido = true }, // <--- Abre el menú de solicitudes
-                    shape = RoundedCornerShape(12.dp),
+                    onClick = { menuExpandido = true },
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = Color.White,
                         contentColor = VerdeOscuro
@@ -149,8 +148,8 @@ fun CrearOfertaScreen(
                     ) {
                         Text(
                             text = solicitudSeleccionada?.let {
-                                "Solicitud #${it.id} · ${it.tipo_producto} (${it.superficie_ha} ha)"
-                            } ?: "Seleccionar solicitud de Xano...",
+                                "Solicitud #${it.id} · ${it.tipo_producto.replaceFirstChar { c -> c.uppercase() }} (${it.superficie_ha} ha)"
+                            } ?: "Seleccionar solicitud...",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -175,10 +174,10 @@ fun CrearOfertaScreen(
                         solicitudesDisponibles.forEach { solicitud ->
                             DropdownMenuItem(
                                 text = {
-                                    Text("#${solicitud.id} - ${solicitud.tipo_producto} (${solicitud.superficie_ha} ha)")
+                                    Text("#${solicitud.id} - ${solicitud.tipo_producto.replaceFirstChar { c -> c.uppercase() }} (${solicitud.superficie_ha} ha)")
                                 },
                                 onClick = {
-                                    solicitudSeleccionada = solicitud // <--- Guarda la solicitud elegida
+                                    solicitudSeleccionada = solicitud
                                     menuExpandido = false
                                 }
                             )
@@ -187,11 +186,11 @@ fun CrearOfertaScreen(
                 }
             }
 
-            // Tarjeta resumen de la solicitud elegida (similar al wireframe)
+            // Tarjeta resumen de la solicitud elegida
             solicitudSeleccionada?.let { sol ->
                 Text(
                     text = "Detalle de solicitud",
-                    fontSize = 16.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = VerdeOscuro
                 )
@@ -200,13 +199,14 @@ fun CrearOfertaScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -227,10 +227,13 @@ fun CrearOfertaScreen(
                                 )
                             }
 
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
                                 Text(
-                                    text = "Producto: ${sol.tipo_producto}",
-                                    fontSize = 15.sp,
+                                    text = "Producto: ${sol.tipo_producto.replaceFirstChar { c -> c.uppercase() }}",
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = VerdeOscuro
                                 )
@@ -251,17 +254,17 @@ fun CrearOfertaScreen(
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = sol.estado,
-                                    color = Color(0xFFF57F17),
-                                    fontWeight = FontWeight.Bold,
+                                    text = sol.estado.replace("_", " ").replaceFirstChar { c -> c.uppercase() },
+                                    color = Color(0xFFEF6C00),
+                                    fontWeight = FontWeight.SemiBold,
                                     fontSize = 12.sp,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                 )
                             }
                         }
 
                         if (!sol.comentarios.isNullOrBlank()) {
-                            HorizontalDivider(color = CremaFondo)
+                            HorizontalDivider(color = Color(0xFFE2E8DF))
                             Text(
                                 text = "Más información y comentarios",
                                 fontSize = 13.sp,
@@ -271,7 +274,8 @@ fun CrearOfertaScreen(
                             Text(
                                 text = sol.comentarios,
                                 fontSize = 13.sp,
-                                color = Color.DarkGray
+                                color = Color.DarkGray,
+                                lineHeight = 18.sp
                             )
                         }
                     }
@@ -281,7 +285,7 @@ fun CrearOfertaScreen(
             // Campo para ingresar precio por hectárea y cálculo automático + IVA
             Text(
                 text = "Cotización",
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = VerdeOscuro
             )
@@ -289,7 +293,6 @@ fun CrearOfertaScreen(
             OutlinedTextField(
                 value = precioPorHaTexto,
                 onValueChange = { nuevoValor ->
-                    // Permite solo dígitos numéricos
                     if (nuevoValor.all { it.isDigit() }) {
                         precioPorHaTexto = nuevoValor
                     }
@@ -297,11 +300,13 @@ fun CrearOfertaScreen(
                 label = { Text("Ingresar Precio por Ha (CLP)") },
                 placeholder = { Text("Ej: 18000") },
                 singleLine = true,
+                shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Color.White,
                     unfocusedContainerColor = Color.White,
-                    focusedBorderColor = VerdePrincipal
+                    focusedBorderColor = VerdePrincipal,
+                    unfocusedBorderColor = Color(0xFFE2E8DF)
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -309,15 +314,16 @@ fun CrearOfertaScreen(
             // Resumen dinámico de precio neto y precio total con IVA
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, VerdePrincipal.copy(alpha = 0.25f)),
                 colors = CardDefaults.cardColors(containerColor = VerdeSuave)
             ) {
                 Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Subtotal neto (${superficieHa} ha): $${formatoClp.format(subtotalNeto)} CLP",
+                        text = "Subtotal neto ($superficieHa ha): $${formatoClp.format(subtotalNeto)} CLP",
                         fontSize = 13.sp,
                         color = VerdeOscuro
                     )
@@ -325,7 +331,8 @@ fun CrearOfertaScreen(
                         text = "El precio total de la aplicación será de $${formatoClp.format(totalConIva)} CLP (IVA incluido)",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = VerdePrincipal
+                        color = VerdePrincipal,
+                        lineHeight = 20.sp
                     )
                 }
             }
@@ -338,7 +345,7 @@ fun CrearOfertaScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             // Botón principal para enviar y guardar la oferta en Xano
             Button(
@@ -359,7 +366,7 @@ fun CrearOfertaScreen(
                         precioTotalIva = totalConIva,
                         onExito = {
                             Toast.makeText(context, "¡Oferta enviada con éxito!", Toast.LENGTH_SHORT).show()
-                            onOfertaCreada() // <--- Regresa a OfertasScreen donde aparecerá la nueva oferta
+                            onOfertaCreada()
                         }
                     )
                 },
@@ -368,10 +375,10 @@ fun CrearOfertaScreen(
                     containerColor = VerdePrincipal,
                     contentColor = Color.White
                 ),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(52.dp)
             ) {
                 if (cargando) {
                     CircularProgressIndicator(
@@ -381,7 +388,7 @@ fun CrearOfertaScreen(
                     )
                 } else {
                     Text(
-                        text = "Ofertar !!",
+                        text = "Enviar Oferta",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

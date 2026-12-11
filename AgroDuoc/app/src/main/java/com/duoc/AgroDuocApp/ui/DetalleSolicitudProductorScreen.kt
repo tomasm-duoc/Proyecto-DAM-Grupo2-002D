@@ -1,6 +1,7 @@
 package com.duoc.AgroDuocApp.ui
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,7 +28,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.duoc.AgroDuocApp.model.OfertaDto
 import com.duoc.AgroDuocApp.model.SolicitudDto
 import com.duoc.AgroDuocApp.ui.theme.CremaFondo
-import com.duoc.AgroDuocApp.ui.theme.VerdeClaro
 import com.duoc.AgroDuocApp.ui.theme.VerdeMentaTexto
 import com.duoc.AgroDuocApp.ui.theme.VerdeOscuro
 import com.duoc.AgroDuocApp.ui.theme.VerdePrincipal
@@ -46,7 +46,6 @@ fun DetalleSolicitudProductorScreen(
     val solicitudesXano by solicitudViewModel.solicitudesProductorXano.collectAsState()
     val cargandoXano by solicitudViewModel.cargandoXano.collectAsState()
 
-    // Si la lista desde Xano aún está vacía, dispara la carga del productor
     LaunchedEffect(solicitudId) {
         if (solicitudesXano.isEmpty()) {
             solicitudViewModel.cargarDatosProductor()
@@ -60,7 +59,6 @@ fun DetalleSolicitudProductorScreen(
     }
     var ofertaAceptadaId by remember { mutableStateOf<Int?>(null) }
 
-    // Creacion de Datos ficticios usando el modelo OfertaDto
     val ofertasSimuladas = remember(solicitudId) {
         listOf(
             OfertaDto(
@@ -97,15 +95,17 @@ fun DetalleSolicitudProductorScreen(
     }
 
     Scaffold(
+        containerColor = CremaFondo,
         topBar = {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(VerdeOscuro, VerdePrincipal, VerdeClaro)
+                        Brush.verticalGradient(
+                            listOf(VerdePrincipal, VerdeOscuro)
                         )
                     )
+                    .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 20.dp)
             ) {
                 Row(
@@ -120,10 +120,10 @@ fun DetalleSolicitudProductorScreen(
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "Detalle Solicitud",
-                            fontSize = 22.sp,
+                            fontSize = 23.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -140,9 +140,8 @@ fun DetalleSolicitudProductorScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CremaFondo)
                 .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -156,6 +155,7 @@ fun DetalleSolicitudProductorScreen(
                     cargandoXano -> {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -179,6 +179,7 @@ fun DetalleSolicitudProductorScreen(
                     else -> {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -192,7 +193,6 @@ fun DetalleSolicitudProductorScreen(
                 }
             }
 
-            // Estructura de la parte de Ofertas
             item {
                 Text(
                     text = "Ofertas",
@@ -203,23 +203,22 @@ fun DetalleSolicitudProductorScreen(
                 )
             }
 
-            // Se construyen las Ofertas con las ofertas Ficticias declaradas al inicio
             items(ofertasSimuladas, key = { it.id }) { oferta ->
                 val esAceptada = ofertaAceptadaId == oferta.id
                 TarjetaOfertaItem(
                     oferta = oferta,
                     esAceptada = esAceptada,
                     hayOtraAceptada = ofertaAceptadaId != null && !esAceptada,
-                    onAceptarOferta = {     // <--- Al apretar el boton "Aceptar Oferta" la oferta cambia de estado a aceptada
+                    onAceptarOferta = {
                         ofertaAceptadaId = oferta.id
                         estadoSolicitud = "Aceptada"
-                        Toast.makeText(     // <--- Aparece el mensaje debajo de que la oferta fue aceptada
+                        Toast.makeText(
                             context,
                             "Oferta del Aplicador #${oferta.aplicador_id} aceptada",
                             Toast.LENGTH_SHORT
                         ).show()
                     },
-                    onComunicarse = {       // <--- Si se aprieta el boton "Comunicarse" aparece el mensaje
+                    onComunicarse = {
                         Toast.makeText(
                             context,
                             "Contactando a Aplicador #${oferta.aplicador_id}...",
@@ -237,23 +236,25 @@ private fun TarjetaResumenSolicitud(
     solicitud: SolicitudDto,
     estado: String
 ) {
-    // Es la tarjeta de la solicitud
+    val esAceptada = estado.equals("Aceptada", ignoreCase = true)
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(16.dp),
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(56.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(VerdeSuave),
                 contentAlignment = Alignment.Center
@@ -262,17 +263,17 @@ private fun TarjetaResumenSolicitud(
                     imageVector = Icons.Default.Agriculture,
                     contentDescription = "Solicitud",
                     tint = VerdePrincipal,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(30.dp)
                 )
             }
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "Producto: ${solicitud.tipo_producto}",
-                    fontSize = 15.sp,
+                    text = "Producto: ${solicitud.tipo_producto.replaceFirstChar { it.uppercase() }}",
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = VerdeOscuro
                 )
@@ -290,21 +291,22 @@ private fun TarjetaResumenSolicitud(
                     Text(
                         text = "Detalles: ${solicitud.comentarios}",
                         fontSize = 13.sp,
-                        color = Color.DarkGray
+                        color = Color.DarkGray,
+                        lineHeight = 18.sp
                     )
                 }
             }
 
             Surface(
-                color = if (estado.equals("Aceptada", ignoreCase = true)) VerdeSuave else Color(0xFFFFF8E1),
+                color = if (esAceptada) Color(0xFFE8F5E9) else Color(0xFFFFF8E1),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = estado,
-                    color = if (estado.equals("Aceptada", ignoreCase = true)) VerdePrincipal else Color(0xFFF57F17),
-                    fontWeight = FontWeight.Bold,
+                    text = estado.replaceFirstChar { it.uppercase() },
+                    color = if (esAceptada) Color(0xFF2E7D32) else Color(0xFFEF6C00),
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                 )
             }
         }
@@ -314,28 +316,28 @@ private fun TarjetaResumenSolicitud(
 @Composable
 private fun TarjetaOfertaItem(
     oferta: OfertaDto,
-    esAceptada: Boolean,    // Estado si es que la oferta esta aceptada o no
+    esAceptada: Boolean,
     hayOtraAceptada: Boolean,
     onAceptarOferta: () -> Unit,
     onComunicarse: () -> Unit
 ) {
-    val formatoClp = remember { NumberFormat.getNumberInstance(Locale("es", "CL")) }    // <--- Le da el formato al dinero (16000 -> 16.000)
-    val precioHaFormateado = formatoClp.format(oferta.precio_por_ha) // Usan la variable formatoClp
+    val formatoClp = remember { NumberFormat.getNumberInstance(Locale("es", "CL")) }
+    val precioHaFormateado = formatoClp.format(oferta.precio_por_ha)
     val precioTotalFormateado = formatoClp.format(oferta.precio_total_iva)
     val estrellas = oferta.calificacion_otorgada ?: 0
 
-    // Se construye la plantilla de las ofertas
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -343,7 +345,7 @@ private fun TarjetaOfertaItem(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(46.dp)
                         .clip(CircleShape)
                         .background(VerdeSuave),
                     contentAlignment = Alignment.Center
@@ -355,7 +357,10 @@ private fun TarjetaOfertaItem(
                     )
                 }
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
                         text = "Aplicador #${oferta.aplicador_id}",
                         fontSize = 16.sp,
@@ -383,11 +388,11 @@ private fun TarjetaOfertaItem(
                             color = Color.DarkGray
                         )
                         repeat(5) { index ->
-                            Icon(       //
+                            Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = "Estrella",
-                                tint = if (index < estrellas) Color(0xFFFFB300) else Color.LightGray, // Modela las estrellas segun la calificacion del prestador
-                                modifier = Modifier.size(14.dp)
+                                tint = if (index < estrellas) Color(0xFFFFB300) else Color.LightGray,
+                                modifier = Modifier.size(15.dp)
                             )
                         }
                     }
@@ -400,29 +405,36 @@ private fun TarjetaOfertaItem(
             ) {
                 Button(
                     onClick = onAceptarOferta,
-                    enabled = !hayOtraAceptada && !esAceptada,  // Solo se activa si no hay ninguna oferta aceptada
+                    enabled = !hayOtraAceptada && !esAceptada,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VerdePrincipal,
                         contentColor = Color.White
                     ),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(44.dp)
                 ) {
                     Text(
                         text = if (esAceptada) "Oferta Aceptada" else "Aceptar Oferta",
-                        fontSize = 13.sp
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
 
                 OutlinedButton(
                     onClick = onComunicarse,
+                    border = BorderStroke(1.dp, VerdeOscuro),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = VerdeOscuro),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.weight(1f)
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(44.dp)
                 ) {
                     Text(
                         text = "Comunicarse",
-                        fontSize = 13.sp
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }

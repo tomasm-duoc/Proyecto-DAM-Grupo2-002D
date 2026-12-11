@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.duoc.AgroDuocApp.repository.UserRepository
 import com.duoc.AgroDuocApp.ui.theme.CremaFondo
-import com.duoc.AgroDuocApp.ui.theme.VerdeClaro
 import com.duoc.AgroDuocApp.ui.theme.VerdeOscuro
 import com.duoc.AgroDuocApp.ui.theme.VerdePrincipal
 import com.duoc.AgroDuocApp.utils.base64ToImageBitmap
@@ -106,6 +105,7 @@ fun PerfilScreen(
     }
 
     Scaffold(
+        containerColor = CremaFondo,
         bottomBar = {
             BottomNavigationBar(
                 currentRoute = "perfil",
@@ -120,29 +120,28 @@ fun PerfilScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(CremaFondo)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             // 1. CABECERA VERDE CON FOTO DE PERFIL
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(VerdeOscuro, VerdePrincipal, VerdeClaro)
+                        Brush.verticalGradient(
+                            listOf(VerdePrincipal, VerdeOscuro)
                         )
                     )
-                    .padding(vertical = 32.dp),
+                    .statusBarsPadding()
+                    .padding(vertical = 28.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(120.dp)
+                        .size(112.dp)
                         .clip(CircleShape)
                         .background(Color.White)
-                        .border(2.dp, VerdeOscuro, CircleShape),
+                        .border(2.dp, Color.White.copy(alpha = 0.8f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     val bitmapImage = remember(viewModel.usuarioDto?.foto_perfil) {
@@ -162,7 +161,7 @@ fun PerfilScreen(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = "Foto de perfil",
-                            modifier = Modifier.size(80.dp),
+                            modifier = Modifier.size(64.dp),
                             tint = VerdeOscuro
                         )
                     }
@@ -183,35 +182,67 @@ fun PerfilScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
                         text = "Datos de Perfil",
-                        fontSize = 22.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = VerdeOscuro,
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        modifier = Modifier.padding(bottom = 14.dp)
                     )
 
-                    CampoDatoPerfil(etiqueta = "RUT", valor = viewModel.usuarioDto?.rut ?: "")
-                    CampoDatoPerfil(etiqueta = "Nombre", valor = viewModel.usuarioDto?.nombre ?: "")
-                    CampoDatoPerfil(etiqueta = "Apellido", valor = viewModel.usuarioDto?.apellido ?: "")
-                    CampoDatoPerfil(etiqueta = "Email", valor = viewModel.usuarioDto?.email ?: "")
-                    CampoDatoPerfil(etiqueta = "Teléfono", valor = viewModel.usuarioDto?.telefono ?: "")
-                    CampoDatoPerfil(etiqueta = "Rol", valor = viewModel.usuarioDto?.rol ?: "")
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            CampoDatoPerfil(etiqueta = "RUT", valor = viewModel.usuarioDto?.rut ?: "")
+                            HorizontalDivider(color = Color(0xFFE2E8DF), modifier = Modifier.padding(horizontal = 16.dp))
+                            CampoDatoPerfil(etiqueta = "Nombre", valor = viewModel.usuarioDto?.nombre ?: "")
+                            HorizontalDivider(color = Color(0xFFE2E8DF), modifier = Modifier.padding(horizontal = 16.dp))
+                            CampoDatoPerfil(etiqueta = "Apellido", valor = viewModel.usuarioDto?.apellido ?: "")
+                            HorizontalDivider(color = Color(0xFFE2E8DF), modifier = Modifier.padding(horizontal = 16.dp))
+                            CampoDatoPerfil(etiqueta = "Email", valor = viewModel.usuarioDto?.email ?: "")
+                            HorizontalDivider(color = Color(0xFFE2E8DF), modifier = Modifier.padding(horizontal = 16.dp))
+                            CampoDatoPerfil(etiqueta = "Teléfono", valor = viewModel.usuarioDto?.telefono ?: "")
+                            HorizontalDivider(color = Color(0xFFE2E8DF), modifier = Modifier.padding(horizontal = 16.dp))
+                            CampoDatoPerfil(
+                                etiqueta = "Rol",
+                                valor = (viewModel.usuarioDto?.rol ?: "").replaceFirstChar { it.uppercase() }
+                            )
+                        }
+                    }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
 
                     // Botón Eliminar Cuenta
-                    Button(
+                    OutlinedButton(
                         onClick = { showDeleteDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.5.dp, Color(0xFFD32F2F)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFFD32F2F)
+                        )
                     ) {
-                        Icon(imageVector = Icons.Default.Delete, contentDescription = "Eliminar cuenta", tint = Color.White)
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Eliminar cuenta",
+                            modifier = Modifier.size(20.dp)
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Eliminar cuenta permanentemente", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Eliminar cuenta permanentemente",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -226,26 +257,24 @@ fun CampoDatoPerfil(
     etiqueta: String,
     valor: String
 ) {
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 5.dp),
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.5.dp, Color.LightGray),
-        color = Color.White
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "$etiqueta: $valor",
-                fontSize = 16.sp,
-                color = Color.Black,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        Text(
+            text = etiqueta,
+            fontSize = 12.sp,
+            color = Color.Gray,
+            fontWeight = FontWeight.Medium
+        )
+        Text(
+            text = valor.ifBlank { "No especificado" },
+            fontSize = 16.sp,
+            color = Color(0xFF1B2A1E),
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 

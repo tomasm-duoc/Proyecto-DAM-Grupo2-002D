@@ -1,6 +1,6 @@
 package com.duoc.AgroDuocApp.ui
 
-import android.R
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,11 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.duoc.AgroDuocApp.ui.theme.CremaFondo
-import com.duoc.AgroDuocApp.ui.theme.VerdeClaro
 import com.duoc.AgroDuocApp.ui.theme.VerdeMentaTexto
 import com.duoc.AgroDuocApp.ui.theme.VerdeOscuro
 import com.duoc.AgroDuocApp.ui.theme.VerdePrincipal
-import com.duoc.AgroDuocApp.ui.theme.VerdeSuave
 
 @Composable
 fun FaqsScreen(
@@ -51,11 +51,11 @@ fun FaqsScreen(
 ) {
     val scrollState = rememberScrollState()
 
-    val preguntasFrecuentes = listOf(   // <--- Se crea una lista para guardar las preguntas con sus respuestas
-        "¿Que es TecMundo Connect?" to
-            "Es una plataforma móvil diseñada para conectar a productores agrícolas y forestales con prestadores especializados en fumigación y aplicación mediante drones.",
+    val preguntasFrecuentes = listOf(
+        "¿Qué es TecMundo Connect?" to
+                "Es una plataforma móvil diseñada para conectar a productores agrícolas y forestales con prestadores especializados en fumigación y aplicación mediante drones.",
         "¿Cómo publico una solicitud de servicio?" to
-                "Desde la pantalla de inicio, presiona el botón '+ Nueva Solicitud', completa los datos del cultivo, producto, superficie y condiciones del terreno, y luego presiona 'Publicar Solicitud'.",
+                "Desde la pantalla de inicio, entra a Solicitudes, presiona el botón '+ Nueva Solicitud', completa los datos del cultivo, producto, superficie y condiciones del terreno, y luego presiona 'Publicar Solicitud'.",
         "¿Por qué debo indicar obstáculos como antenas o cables?" to
                 "Informar la presencia de antenas, cables o torres de alta tensión permite planificar vuelos seguros y evitar riesgos operativos durante la aplicación con drones.",
         "¿Qué diferencia hay entre aplicación diurna y nocturna?" to
@@ -63,22 +63,24 @@ fun FaqsScreen(
     )
 
     Scaffold(
+        containerColor = CremaFondo,
         topBar = {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.horizontalGradient(
-                            listOf(VerdeOscuro, VerdePrincipal, VerdeClaro)
+                        Brush.verticalGradient(
+                            listOf(VerdePrincipal, VerdeOscuro)
                         )
                     )
+                    .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 20.dp)
-            ){
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
-                ){
-                    IconButton(onClick = onBackClick){
+                ) {
+                    IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Volver",
@@ -86,10 +88,10 @@ fun FaqsScreen(
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Column{
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Informacion y FAQs",
-                            fontSize = 22.sp,
+                            text = "Información y FAQs",
+                            fontSize = 23.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -106,25 +108,26 @@ fun FaqsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CremaFondo)
                 .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ¿Quines Somos?
+            // ¿Quiénes somos?
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "¿Quienes somos?",
+                        text = "¿Quiénes somos?",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = VerdeOscuro
@@ -137,15 +140,17 @@ fun FaqsScreen(
                     )
                 }
             }
+
             // Preguntas Frecuentes
             Text(
                 text = "Preguntas Frecuentes",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = VerdeOscuro
+                color = VerdeOscuro,
+                modifier = Modifier.padding(top = 4.dp)
             )
 
-            preguntasFrecuentes.forEach { (pregunta, respuesta) ->  // <--- Pasa pregunta y respuesta (en la lista de preguntasFrecuentes), las modela con la plantilla FaqExpandableCard
+            preguntasFrecuentes.forEach { (pregunta, respuesta) ->
                 FaqExpandableCard(
                     pregunta = pregunta,
                     respuesta = respuesta,
@@ -158,48 +163,51 @@ fun FaqsScreen(
 }
 
 @Composable
-private fun FaqExpandableCard(  // <--- Se crea una plantilla para mostrar las preguntas frecuentes
+private fun FaqExpandableCard(
     pregunta: String,
     respuesta: String,
     colorTitulo: Color,
     colorIcono: Color
-){
-    var expandida by remember { mutableStateOf(false) } // <--- Se declara si la card esta expandida o no con un boolean
+) {
+    var expandida by remember { mutableStateOf(false) }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable{ expandida = !expandida }
+            .clickable { expandida = !expandida }
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ){
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Se coloca la pregunta
                 Text(
                     text = pregunta,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colorTitulo,
-                    modifier = Modifier.weight(1f)
+                    lineHeight = 21.sp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 )
                 Icon(
-                    imageVector = if(expandida) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if(expandida) "Contraer" else "Expandir",
+                    imageVector = if (expandida) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (expandida) "Contraer" else "Expandir",
                     tint = colorIcono
                 )
             }
-            // Si la card esta expandida aparece la respuesta
-            if(expandida){
-                HorizontalDivider(color = VerdeSuave)
+
+            if (expandida) {
+                HorizontalDivider(color = Color(0xFFE2E8DF))
                 Text(
                     text = respuesta,
                     fontSize = 14.sp,

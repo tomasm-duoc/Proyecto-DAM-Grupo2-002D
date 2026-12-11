@@ -1,6 +1,7 @@
 package com.duoc.AgroDuocApp.ui
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,6 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,10 +26,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.duoc.AgroDuocApp.model.OfertaDto
 import com.duoc.AgroDuocApp.repository.UserRepository
 import com.duoc.AgroDuocApp.ui.theme.CremaFondo
-import com.duoc.AgroDuocApp.ui.theme.VerdeClaro
 import com.duoc.AgroDuocApp.ui.theme.VerdeOscuro
 import com.duoc.AgroDuocApp.ui.theme.VerdePrincipal
-import com.duoc.AgroDuocApp.ui.theme.VerdeSuave
 import com.duoc.AgroDuocApp.viewmodel.OfertaViewModel
 import java.text.NumberFormat
 import java.util.Locale
@@ -43,11 +44,10 @@ fun OfertasScreen(
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
 
-    val ofertas by ofertaViewModel.ofertas.collectAsState() // <--- Lista de ofertas desde Xano
-    val cargando by ofertaViewModel.cargando.collectAsState() // <--- Estado de carga
-    val error by ofertaViewModel.error.collectAsState() // <--- Mensaje de error si ocurre
+    val ofertas by ofertaViewModel.ofertas.collectAsState()
+    val cargando by ofertaViewModel.cargando.collectAsState()
+    val error by ofertaViewModel.error.collectAsState()
 
-    // Carga las ofertas cada vez que se abre la pantalla
     LaunchedEffect(Unit) {
         ofertaViewModel.cargarOfertas()
     }
@@ -79,6 +79,45 @@ fun OfertasScreen(
     }
 
     Scaffold(
+        containerColor = CremaFondo,
+        topBar = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(VerdePrincipal, VerdeOscuro)
+                        )
+                    )
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Eco,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Text(
+                            text = "TecMundo Connect",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    Text(
+                        text = "Mercado y Servicios Agrícolas",
+                        fontSize = 14.sp,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                }
+            }
+        },
         bottomBar = {
             BottomNavigationBar(
                 currentRoute = "ofertas",
@@ -91,6 +130,9 @@ fun OfertasScreen(
         floatingActionButton = {
             Button(
                 onClick = onNavigateToCrearOferta,
+                modifier = Modifier.height(50.dp),
+                shape = RoundedCornerShape(14.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VerdePrincipal,
                     contentColor = Color.White
@@ -101,7 +143,11 @@ fun OfertasScreen(
                     contentDescription = "Crear Oferta"
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Nueva Oferta")
+                Text(
+                    text = "Nueva Oferta",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp
+                )
             }
         }
     ) { paddingValues ->
@@ -109,52 +155,33 @@ fun OfertasScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(CremaFondo) // Fondo suave tipo campo
         ) {
-            // Header Superior Alegre y Agrícola
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(VerdeOscuro, VerdePrincipal, VerdeClaro)
-                        )
-                    )
-                    .padding(24.dp)
+            // Título de la sección con icono vectorial
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
             ) {
-                Column {
-                    Text(
-                        text = "🌱 TecMundo Connect",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Mercado y Servicios Agrícolas",
-                        fontSize = 14.sp,
-                        color = CremaFondo
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Default.Work,
+                    contentDescription = null,
+                    tint = VerdePrincipal,
+                    modifier = Modifier.size(22.dp)
+                )
+                Text(
+                    text = "Ofertas",
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = VerdeOscuro
+                )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Título de la sección
-            Text(
-                text = "💼 Ofertas",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = VerdeOscuro,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-
-            // Lista Deslizable de Ofertas desde Xano
+            // Lista Deslizable con espacio inferior suficiente para que el FAB no tape tarjetas
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (cargando) {
@@ -200,20 +227,28 @@ fun OfertasScreen(
 fun OfertaDtoItem(
     oferta: OfertaDto
 ) {
-    val formatoClp = remember { NumberFormat.getNumberInstance(Locale("es", "CL")) } // <--- Da formato CLP (ej: 18.000)
+    val formatoClp = remember { NumberFormat.getNumberInstance(Locale("es", "CL")) }
     val precioHaFormateado = formatoClp.format(oferta.precio_por_ha)
     val precioTotalFormateado = formatoClp.format(oferta.precio_total_iva)
+
+    // Colores semánticos según el estado de la oferta
+    val (estadoBgColor, estadoTextColor) = when (oferta.estado.lowercase().trim()) {
+        "aceptada", "aprobada" -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
+        "rechazada", "cancelada" -> Color(0xFFFFEBEE) to Color(0xFFC62828)
+        else -> Color(0xFFFFF8E1) to Color(0xFFEF6C00) // pendiente u otros
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        border = BorderStroke(1.dp, Color(0xFFE2E8DF)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
@@ -228,26 +263,27 @@ fun OfertaDtoItem(
                     Icon(
                         imageVector = Icons.Default.LocalOffer,
                         contentDescription = null,
-                        tint = VerdePrincipal
+                        tint = VerdePrincipal,
+                        modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = "Solicitud #${oferta.solicitud_id}",
-                        fontSize = 16.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = VerdeOscuro
                     )
                 }
 
                 Surface(
-                    color = VerdeSuave,
+                    color = estadoBgColor,
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = oferta.estado,
+                        text = oferta.estado.replaceFirstChar { it.uppercase() },
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = VerdePrincipal,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        color = estadoTextColor,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }
